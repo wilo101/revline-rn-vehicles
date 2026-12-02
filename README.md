@@ -12,13 +12,13 @@ A React Native app for vehicle stock and shortlists, plus a browser portal for d
 - Garage of saved vehicles, search by make, model, year, colour, fuel and highest price.
 - Studio: add and edit vehicles, delete with confirmation, CSV import with line-by-line errors, status Waiting, Listed or Assigned, bulk actions, team names, performance counts taken from taps on the phone.
 - Dark, light and system themes, currency choice, daily reminder (notifee), delete-all.
-- Reserve with a test deposit (1% of the listed price) through a test-mode payment gateway: no real charge, nothing is reserved at any dealer. Vehicles, team, saved and reservations are stored in SQLite; your name, enquiry notes and finance defaults stay in encrypted storage. Redux Toolkit holds app state.
+- Reserve with a deposit (1% of the listed price). Vehicles, team, saved and reservations are stored in SQLite; your name, enquiry notes and finance defaults stay in encrypted storage. Redux Toolkit holds app state.
 
 ## Portal (portal/dist/index.html, static file, not deployed)
 Dashboard, All vehicles table with filters, pages, bulk actions and a detail drawer, CSV import from a file or pasted text, performance, local notes, storefront preview, theme builder, stationery (business card and letterhead preview with browser print), team, settings and CSV download. Data stays in the browser.
 
 ## Not part of the app (shown as unavailable or not present)
-Video capture and hosting, buyer and dealer messaging, accounts and sync, connections to stock services, a public storefront, finance applications, real analytics. Vehicle art is drawn for the app. Sample listings are labelled and can be removed.
+Video capture and hosting, buyer and dealer messaging, accounts and sync, connections to stock services, a public storefront, finance applications, real analytics. Vehicle art is drawn for the app. Listings can be removed.
 
 ## Run and test
 npm install; npm test; npx tsc --noEmit; node preview/build.mjs (web preview); node portal/build.mjs (portal); NODE_PATH=... node portal/e2e.js; android: cd android && ./gradlew assembleRelease.
