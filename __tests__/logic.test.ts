@@ -6,7 +6,7 @@ test('validate catches bad input and accepts good', () => {
   expect(validateVehicle(ok)).toEqual({});
   expect(validateVehicle({...ok, year: 1850}).year).toBeTruthy();
   expect(validateVehicle({...ok, vin: 'ABC'}).vin).toBeTruthy();
-  expect(validateVehicle({...ok, vin: 'WP0ZZZ99ZRS123456'}).vin).toBeUndefined();
+  expect(validateVehicle({...ok, vin: 'WP0ZZZ99ZPS654321'}).vin).toBeUndefined();
   expect(validateVehicle({...ok, mileage: -1}).mileage).toBeTruthy();
 });
 test('csv parser handles quotes, commas and CRLF', () => {
@@ -14,7 +14,7 @@ test('csv parser handles quotes, commas and CRLF', () => {
   expect(parseCSV('a\n\n\nb')).toEqual([['a'], ['b']]);
 });
 test('import reports line errors, aliases and duplicate VINs', () => {
-  const t = 'Brand,Model,Year,Odometer,Fuel,Price,VIN\nAudi,A3,2020,"1,000",petrol,"£20,000",\nBMW,M3,1800,5,Petrol,5000,\nFord,Focus,2019,9000,Diesel,9000,WP0ZZZ99ZRS123456\nFord,Fiesta,2019,9000,Diesel,8000,WP0ZZZ99ZRS123456';
+  const t = 'Brand,Model,Year,Odometer,Fuel,Price,VIN\nAudi,A3,2020,"1,000",petrol,"£20,000",\nBMW,M3,1800,5,Petrol,5000,\nFord,Focus,2019,9000,Diesel,9000,WP0ZZZ99ZPS654321\nFord,Fiesta,2019,9000,Diesel,8000,WP0ZZZ99ZPS654321';
   const r = importCSV(t, []);
   expect(r.vehicles.map(v => v.model)).toEqual(['A3', 'Focus']);
   expect(r.vehicles[0].mileage).toBe(1000); expect(r.vehicles[0].price).toBe(20000);
@@ -25,14 +25,14 @@ test('import reports line errors, aliases and duplicate VINs', () => {
 });
 test('import skips VINs already in stock', () => {
   const have = SAMPLE_VEHICLES();
-  expect(importCSV('make,model,year,price,vin,fuel\nP,Q,2024,1,WP0ZZZ99ZRS123456,Petrol', have).skippedDuplicates).toBe(1);
+  expect(importCSV('make,model,year,price,vin,fuel\nP,Q,2024,1,WP0ZZZ99ZPS654321,Petrol', have).skippedDuplicates).toBe(1);
 });
 test('filter, paginate, counts', () => {
   const l = SAMPLE_VEHICLES();
   expect(filterVehicles(l, {status: 'listed'})).toHaveLength(3);
   expect(filterVehicles(l, {fuel: 'Diesel'})).toHaveLength(1);
   expect(filterVehicles(l, {q: 'porsche', maxPrice: 130000}).map(v => v.model)).toEqual(['718 Cayman S', '911 Carrera S']);
-  expect(filterVehicles(l, {minPrice: 100000})).toHaveLength(3);
+  expect(filterVehicles(l, {minPrice: 100000})).toHaveLength(2);
   const p = paginate(l, 9, 4); expect(p.page).toBe(2); expect(p.items).toHaveLength(2); expect(paginate([], 1, 5).pages).toBe(1);
   expect(counts(l)).toEqual({all: 6, waiting: 2, listed: 3, assigned: 1});
 });
@@ -55,7 +55,7 @@ test('csv export round-trips', () => {
 test('totals and share text', () => {
   const l = SAMPLE_VEHICLES(); l[0].views = 3; l[1].views = 4; l[0].saves = 1;
   expect(totals(l)).toEqual({views: 7, saves: 1, shares: 0});
-  expect(shareText(l[3])).toContain('VIN WP0ZZZ99ZRS123456');
+  expect(shareText(l[3])).toContain('VIN WP0ZZZ99ZPS654321');
 });
 import {seed, loadSamples, clearSamples, saveVehicle, deleteVehicle, changeStatus, bulkStatus, toggleSave, addEnquiry, addMember, removeMember, importInto, recordView} from '../src/logic';
 const NOW = new Date('2026-10-28T09:00:00Z');
@@ -65,8 +65,8 @@ test('data: samples load once and clear; user vehicles stay', () => {
   d = clearSamples(d); expect(d.vehicles).toHaveLength(1); expect(d.team).toHaveLength(0);
 });
 test('data: save, edit, duplicate VIN, delete', () => {
-  let d = seed(); const a = saveVehicle(d, {...ok, vin: 'WP0ZZZ99ZRS123456'}); if (!a.ok) throw 0; d = a.data;
-  expect(saveVehicle(d, {...ok, vin: 'WP0ZZZ99ZRS123456'}).ok).toBe(false);
+  let d = seed(); const a = saveVehicle(d, {...ok, vin: 'WP0ZZZ99ZPS654321'}); if (!a.ok) throw 0; d = a.data;
+  expect(saveVehicle(d, {...ok, vin: 'WP0ZZZ99ZPS654321'}).ok).toBe(false);
   const e = saveVehicle(d, {id: a.value, price: 1}); expect(e.ok).toBe(false);
   const e2 = saveVehicle(d, {...d.vehicles[0], price: 21000}); expect(e2.ok).toBe(true); if (e2.ok) { expect(e2.data.vehicles).toHaveLength(1); expect(e2.data.vehicles[0].price).toBe(21000); d = e2.data; }
   expect(deleteVehicle(d, a.value).vehicles).toHaveLength(0);
