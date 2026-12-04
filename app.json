@@ -1,4 +1,17 @@
 {
-  "name": "Revline",
-  "displayName": "Revline"
+  "expo": {
+    "name": "Revline",
+    "slug": "revline-vehicles",
+    "scheme": "exp+revline-vehicles",
+    "version": "1.0.0",
+    "android": {
+      "package": "dev.walaa.revline"
+    },
+    "ios": {
+      "bundleIdentifier": "dev.walaa.revline"
+    },
+    "plugins": [
+      "expo-dev-client"
+    ]
+  }
 }
